@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+</head>
+<body>
+
+<nav>
+    <ul>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        {% if request.user.is_authenticated %}
+            <li>Welcome, {{ request.user.username }}</li>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'logout' %}">Logout</a></li>
+        {% else %}
+            <li><a href="{% url 'login' %}">Login</a></li>
+            <li><a href="{% url 'register' %}">Register</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<h2>Welcome to my website</h2>
+
+{% if error %}
+    <p style="color: red;">{{ error }}</p>
+{% endif %}
+
+<section>
+    <h3>Add a Product</h3>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="image" accept="image/*">
+        <br><br>
+        <input type="text" name="name" placeholder="Product name">
+        <br><br>
+        <textarea name="description" rows="3" cols="40" placeholder="Description"></textarea>
+        <br><br>
+        <input type="text" name="price" placeholder="Price">
+        <br><br>
+        <button type="submit">Add Product</button>
+    </form>
+</section>
+
+<section>
+    <h3>Products</h3>
+    {% if products %}
+        <ul>
+            {% for product in products %}
+                <li>
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" style="max-width:150px; max-height:150px; display:block; margin:8px 0;">
+                    {% endif %}
+                    <strong>{{ product.name }}</strong> — ${{ product.price }}<br>
+                    {{ product.description|default:'No description' }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No products have been added yet.</p>
+    {% endif %}
+</section>
+</body>
+</html>
